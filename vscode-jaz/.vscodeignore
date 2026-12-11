@@ -1,0 +1,17 @@
+.vscode/**
+.vscode-test/**
+.vscode-test.mjs
+src/**
+screenshots/**
+test-results/**
+node_modules/**
+tsconfig.json
+esbuild.mjs
+dist/test/**
+scripts/**
+!bin/host/**
+bin/host/runtimes/**
+bin/host/**/*.pdb
+*.vsix
+**/*.map
+**/*.log

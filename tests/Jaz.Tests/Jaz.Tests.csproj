@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Jaz.Core/Jaz.Core.csproj" />
+    <ProjectReference Include="../../src/Jaz.Repl/Jaz.Repl.csproj" />
+    <ProjectReference Include="../../src/Jaz.Backends.Copilot/Jaz.Backends.Copilot.csproj" />
+    <ProjectReference Include="../../src/Jaz.Backends.Foundry/Jaz.Backends.Foundry.csproj" />
+    <ProjectReference Include="../../src/Jaz.Cli/Jaz.Cli.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,407 @@
+{
+  "name": "jaz-vscode",
+  "displayName": "JAZ: .NET 11 Agent & C# REPL",
+  "description": "Native VS Code extension for the .NET 11 NativeAOT JAZ agent loop, interactive C# REPL notebooks, live recursive Call Graph visualizer, and @jaz Copilot Chat participant.",
+  "version": "0.1.0",
+  "publisher": "jaz",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abossard/jaz"
+  },
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Visualization",
+    "Chat",
+    "Programming Languages",
+    "Debuggers"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "jaz-prompt",
+        "aliases": [
+          "JAZ Prompt",
+          "jaz-prompt"
+        ],
+        "extensions": [
+          ".jazprompt"
+        ]
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "jaz-repl",
+        "displayName": "JAZ Interactive REPL",
+        "selector": [
+          {
+            "filenamePattern": "*.jaznb"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "jaz.participant",
+        "name": "jaz",
+        "fullName": "JAZ Agent & C# REPL",
+        "description": "Run JAZ agent reasoning and persistent C# REPL evaluations inside VS Code Chat",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "eval",
+            "description": "Evaluate C# code directly in the persistent JAZ REPL"
+          },
+          {
+            "name": "vars",
+            "description": "List live variables in the C# REPL"
+          },
+          {
+            "name": "clear",
+            "description": "Clear conversation thread while preserving live REPL variables"
+          },
+          {
+            "name": "trace",
+            "description": "Open the JAZ Call Graph visualizer"
+          },
+          {
+            "name": "backend",
+            "description": "Inspect or switch the active JAZ backend and model"
+          },
+          {
+            "name": "help",
+            "description": "Show JAZ commands, cell syntax, and backend options"
+          }
+        ]
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "jaz-explorer",
+          "title": "JAZ",
+          "icon": "media/jaz-icon.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "jaz-wire",
+          "title": "JAZ Wire & Raw Trace",
+          "icon": "media/jaz-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "jaz-explorer": [
+        {
+          "id": "jaz.callHierarchy",
+          "name": "Call Hierarchy"
+        },
+        {
+          "id": "jaz.replVariables",
+          "name": "REPL Variables"
+        }
+      ],
+      "jaz-wire": [
+        {
+          "id": "jaz.wireTrace",
+          "name": "JAZ Wire & Raw Trace",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "jaz.callHierarchy",
+        "contents": "No JAZ trace events yet.\n[New Interactive REPL](command:jaz.newRepl)\n[Open Tutorial](command:jaz.openTutorial)\n[Select Backend / Model](command:jaz.selectBackend)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "jaz.newRepl",
+        "title": "New Interactive REPL",
+        "category": "JAZ",
+        "icon": "$(notebook)"
+      },
+      {
+        "command": "jaz.openTutorial",
+        "title": "Open Tutorial",
+        "category": "JAZ",
+        "icon": "$(book)"
+      },
+      {
+        "command": "jaz.openCallGraph",
+        "title": "Open Call Graph",
+        "category": "JAZ",
+        "icon": "$(type-hierarchy-sub)"
+      },
+      {
+        "command": "jaz.openTraceFile",
+        "title": "Open Trace (.jsonl / ATIF)",
+        "category": "JAZ",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "jaz.openStepInspector",
+        "title": "Open Step Inspector",
+        "category": "JAZ",
+        "icon": "$(inspect)"
+      },
+      {
+        "command": "jaz.exportTrace",
+        "title": "Export Trace / Wire Log",
+        "category": "JAZ",
+        "icon": "$(export)"
+      },
+      {
+        "command": "jaz.clearConversation",
+        "title": "Clear Conversation",
+        "category": "JAZ",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "jaz.clearTrace",
+        "title": "Clear Call Graph",
+        "category": "JAZ",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "jaz.selectBackend",
+        "title": "Select Backend / Model",
+        "category": "JAZ",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "jaz.cancelRun",
+        "title": "Cancel Active Run",
+        "category": "JAZ",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "jaz.refreshVars",
+        "title": "Refresh REPL Variables",
+        "category": "JAZ",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "jaz.resetVars",
+        "title": "Reset Variables",
+        "category": "JAZ",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "jaz.inspectVar",
+        "title": "Inspect Variable",
+        "category": "JAZ",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "jaz.copyVarValue",
+        "title": "Copy Value",
+        "category": "JAZ",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "jaz.focusCallNode",
+        "title": "Focus in Call Graph",
+        "category": "JAZ",
+        "icon": "$(target)"
+      },
+      {
+        "command": "jaz.inspectCallNode",
+        "title": "Inspect Call",
+        "category": "JAZ",
+        "icon": "$(inspect)"
+      },
+      {
+        "command": "jaz.copyInvokeId",
+        "title": "Copy Invoke ID",
+        "category": "JAZ",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "jaz.copyDebugRef",
+        "title": "Copy Debug Ref",
+        "category": "JAZ",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "jaz.restartHost",
+        "title": "Restart JAZ Host",
+        "category": "JAZ",
+        "icon": "$(debug-restart)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "jaz.openCallGraph",
+          "when": "view == jaz.callHierarchy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "jaz.openTraceFile",
+          "when": "view == jaz.callHierarchy",
+          "group": "navigation@2"
+        },
+        {
+          "command": "jaz.exportTrace",
+          "when": "view == jaz.callHierarchy",
+          "group": "navigation@3"
+        },
+        {
+          "command": "jaz.clearConversation",
+          "when": "view == jaz.callHierarchy",
+          "group": "navigation@3"
+        },
+        {
+          "command": "jaz.clearTrace",
+          "when": "view == jaz.callHierarchy",
+          "group": "navigation@4"
+        },
+        {
+          "command": "jaz.refreshVars",
+          "when": "view == jaz.replVariables",
+          "group": "navigation@1"
+        },
+        {
+          "command": "jaz.resetVars",
+          "when": "view == jaz.replVariables",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "jaz.inspectVar",
+          "when": "view == jaz.replVariables && viewItem == jazVariable",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "jaz.copyVarValue",
+          "when": "view == jaz.replVariables && viewItem == jazVariable",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "jaz.focusCallNode",
+          "when": "view == jaz.callHierarchy && (viewItem == jazCallNode || viewItem == jazCallStep)",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "jaz.inspectCallNode",
+          "when": "view == jaz.callHierarchy && (viewItem == jazCallNode || viewItem == jazCallStep)",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "jaz.copyInvokeId",
+          "when": "view == jaz.callHierarchy && (viewItem == jazCallNode || viewItem == jazCallStep)",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "jaz.copyDebugRef",
+          "when": "view == jaz.callHierarchy && (viewItem == jazCallNode || viewItem == jazCallStep)",
+          "group": "1_actions@4"
+        }
+      ],
+      "notebook/toolbar": [
+        {
+          "command": "jaz.openCallGraph",
+          "when": "notebookType == jaz-repl",
+          "group": "navigation@10"
+        },
+        {
+          "command": "jaz.selectBackend",
+          "when": "notebookType == jaz-repl",
+          "group": "navigation@11"
+        },
+        {
+          "command": "jaz.clearConversation",
+          "when": "notebookType == jaz-repl",
+          "group": "navigation@12"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "JAZ",
+      "properties": {
+        "jaz.autoOpenWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the JAZ notebook, Call Graph, and Step Inspector when the JAZ view opens for the first time."
+        },
+        "jaz.binaryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to an explicit JAZ CLI binary. Leave this empty to auto-detect a repository or installed NativeAOT build before falling back to the bundled host."
+        },
+        "jaz.backend": {
+          "type": "string",
+          "enum": [
+            "vscode-lm",
+            "copilot",
+            "foundry",
+            "mock"
+          ],
+          "default": "vscode-lm",
+          "description": "Active LLM backend used by the JAZ stdio host."
+        },
+        "jaz.model": {
+          "type": "string",
+          "default": "auto",
+          "description": "Model identifier for the active JAZ backend."
+        },
+        "jaz.foundryEndpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Azure AI Foundry HTTPS endpoint when using the foundry backend."
+        },
+        "jaz.maxIterations": {
+          "type": "integer",
+          "default": 24,
+          "minimum": 1,
+          "description": "Maximum REPL iterations per agent invocation."
+        },
+        "jaz.maxCost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null,
+          "description": "Optional USD cost ceiling for backends that report cost."
+        },
+        "jaz.copilotCliPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit COPILOT_CLI_PATH override. Leave empty to avoid inheriting an incompatible parent CLI path."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.mjs",
+    "build:tests": "node esbuild.mjs --tests",
+    "prepare:host": "node scripts/prepare-host.mjs",
+    "package": "npm run prepare:host && vsce package --no-dependencies",
+    "test:unit": "node esbuild.mjs --tests && mocha dist/test/unit/**/*.test.js",
+    "test:integration": "node esbuild.mjs --tests && vscode-test",
+    "test:visual": "node esbuild.mjs && node src/test/visual/callGraph.playwright.mjs"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.11",
+    "@types/vscode": "1.99.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

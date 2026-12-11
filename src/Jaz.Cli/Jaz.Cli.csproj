@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>jaz</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <StripSymbols>true</StripSymbols>
+    <StripSymbols Condition="'$(PublishAot)' == 'true' and $([MSBuild]::IsOSPlatform('OSX'))">false</StripSymbols>
+    <IlcDisableReflection>true</IlcDisableReflection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Jaz.Core/Jaz.Core.csproj" />
+    <ProjectReference Include="../Jaz.Repl/Jaz.Repl.csproj" />
+    <ProjectReference Include="../Jaz.Backends.Copilot/Jaz.Backends.Copilot.csproj" />
+    <ProjectReference Include="../Jaz.Backends.Foundry/Jaz.Backends.Foundry.csproj" />
+    <InternalsVisibleTo Include="Jaz.Tests" />
+  </ItemGroup>
+</Project>

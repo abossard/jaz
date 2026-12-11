@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/Jaz.Core/Jaz.Core.csproj" />
+  <Project Path="src/Jaz.Repl/Jaz.Repl.csproj" />
+  <Project Path="src/Jaz.Backends.Copilot/Jaz.Backends.Copilot.csproj" />
+  <Project Path="src/Jaz.Backends.Foundry/Jaz.Backends.Foundry.csproj" />
+  <Project Path="src/Jaz.Cli/Jaz.Cli.csproj" />
+  <Project Path="tests/Jaz.Tests/Jaz.Tests.csproj" />
+</Solution>

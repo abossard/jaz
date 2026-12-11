@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Jaz.Core/Jaz.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="jaz" />
+    <InternalsVisibleTo Include="Jaz.Tests" />
+  </ItemGroup>
+</Project>

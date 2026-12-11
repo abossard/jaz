@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Jaz.Core/Jaz.Core.csproj" />
+    <PackageReference Include="Microsoft.Copilot.SDK" />
+  </ItemGroup>
+</Project>

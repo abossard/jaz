@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "cells": [
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "# JAZ (.NET 11) Interactive Tutorial\n\nThis notebook demonstrates these JAZ features in VS Code:\n\n- C# execution in `CSharpRepl`. This NativeAOT AST interpreter does not use Roslyn.\n- Typed agent captures, such as `name: int <- prompt`.\n- Variable inspection with `?name`.\n- Structured extraction, critique loops, and Mermaid generation.\n- Parallel recursion with `gather(ainvoke(...))` in the **JAZ Call Graph**.\n- Model comparison across `vscode-lm`, GitHub Copilot, and Azure Foundry.\n\nSelect **Open Call Graph** before you run the cells. The view shows each call as it runs.\n\n```mermaid\nflowchart LR\n    NB[\"VS Code Notebook<br/>.jaznb cells\"] -->|NDJSON stdio| HOST[\"NativeAOT JAZ Host<br/>jaz --serve-stdio\"]\n    HOST --> LOOP[\"AgentLoop<br/>CodeOnlyProtocol\"]\n    LOOP -->|Prompt| LLM[\"Model Backend<br/>vscode-lm / Copilot / Foundry\"]\n    LLM -->|Raw C# Code| REPL[\"CSharpRepl<br/>Shared State + Sandbox\"]\n    REPL -->|stdout / return| LOOP\n    HOST -->|Streaming Events| GRAPH[\"Call Graph Webview<br/>+ Call Hierarchy Tree\"]\n\n    style NB fill:#1e293b,stroke:#38bdf8,color:#f8fafc\n    style HOST fill:#1e293b,stroke:#818cf8,color:#f8fafc\n    style LOOP fill:#1e293b,stroke:#a78bfa,color:#f8fafc\n    style LLM fill:#1e293b,stroke:#34d399,color:#f8fafc\n    style REPL fill:#1e293b,stroke:#fbbf24,color:#f8fafc\n    style GRAPH fill:#1e293b,stroke:#f472b6,color:#f8fafc\n```"
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 1. Stateful C# REPL and LINQ\n\nEach `csharp` cell and `jaz-prompt` cell uses one live `CSharpReplState`.\nVariables from C# cells remain available to later cells and agent prompts.\nRun the next cell. Then inspect the **REPL Variables** view in the JAZ Activity Bar."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "var latenciesMs = new List<int> { 18, 42, 310, 27, 540, 19, 88 };\nvar slowRequests = latenciesMs.Where(ms => ms > 100).OrderByDescending(ms => ms).ToList();\nvar slowText = string.Join(\", \", slowRequests);\nvar averageMs = Math.Round(latenciesMs.Average(), 1);\n\nConsole.WriteLine($\"Total samples: {latenciesMs.Count}\");\nConsole.WriteLine($\"Slow (>100ms): {slowText}\");\nConsole.WriteLine($\"Average latency: {averageMs} ms\");\n\nreturn averageMs;"
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 2. Inspect What the Agent Sees (`?expr`)\n\nIn a `jaz-prompt` cell, add `?` before an expression. JAZ prints the exact `ValueRenderer` text for that expression."
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "?slowRequests"
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 3. Typed Agent Capture (`target: type <- prompt`)\n\nUse `target: int <- prompt`, `target: string <- prompt`, or `target: bool <- prompt`.\nEach form applies a `ReturnType<T>` contract. JAZ sends a type error back to the model when the result has the wrong type."
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "p95Estimate: int <- Compute the 95th percentile from `latenciesMs`. Use this C# shape: `var p95Sorted = latenciesMs.OrderBy(x => x).ToList(); var p95Rank = (int)Math.Ceiling(0.95 * p95Sorted.Count); return p95Sorted[p95Rank - 1];`. Do not convert or cast the sequence."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "// Verify the typed integer variable that the agent bound in the previous cell.\nvar verifySortedText = string.Join(\", \", latenciesMs.OrderBy(x => x));\nConsole.WriteLine($\"Sorted latencies: {verifySortedText}\");\nConsole.WriteLine($\"Agent p95Estimate: {p95Estimate} ms\");\nreturn p95Estimate >= 310;"
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 4. Classic LLM Task: Structured Extraction and Diagramming\n\nStore raw text in a C# variable. Then ask the agent to extract findings and create a Mermaid diagram for dark mode."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "var incidentNotes = new List<string>\n{\n    \"09:01 API Gateway latency spiked from 25ms to 540ms after deploying v2.4\",\n    \"09:04 Worker pool saturated because SessionLog called fsync on every line\",\n    \"09:07 Retry storm doubled upstream load when 429 responses lacked backoff\",\n    \"09:12 Disabling per-line fsync restored median latency to 22ms\"\n};\nConsole.WriteLine($\"Loaded {incidentNotes.Count} incident lines.\");\nreturn incidentNotes.Count;"
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "incidentDiagram: string <- Analyze `incidentNotes`. Your entire response must be C# code. Start the response with `return \"\"\"` and end it with `\"\"\";`. The raw string must contain three bullet points for the root cause, amplifier, and fix. It must then contain a valid Mermaid `flowchart TD` for dark mode. Use `<br/>` for line breaks in the diagram. Put Markdown fences inside the raw string. Do not put a fence around the C# response. Do not return bare Markdown."
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 5. Recursive Map-Reduce with Parallel `gather(ainvoke(...))`\n\nAn agent can split work into recursive sub-invocations. The next cell creates a call tree at depth 3. It uses parallel `gather` calls.\nOpen **JAZ: Open Call Graph**. The view shows each branch, token count, latency, and step output.\n\n```mermaid\nflowchart TD\n    ROOT[\"Root Coordinator<br/>depth 1\"] --> G1[\"gather x3\"]\n    G1 --> ARCH[\"Sub-agent: Architecture<br/>depth 2\"]\n    G1 --> PERF[\"Sub-agent: Performance<br/>depth 2\"]\n    G1 --> SEC[\"Sub-agent: Security<br/>depth 2\"]\n    PERF --> G2[\"gather x2\"]\n    G2 --> FSYNC[\"Leaf: fsync check<br/>depth 3\"]\n    G2 --> CYCLES[\"Leaf: cycle check<br/>depth 3\"]\n\n    style ROOT fill:#1e293b,stroke:#38bdf8,color:#f8fafc\n    style G1 fill:#0f172a,stroke:#60a5fa,color:#93c5fd\n    style G2 fill:#0f172a,stroke:#60a5fa,color:#93c5fd\n    style ARCH fill:#1e293b,stroke:#34d399,color:#f8fafc\n    style PERF fill:#1e293b,stroke:#fbbf24,color:#f8fafc\n    style SEC fill:#1e293b,stroke:#34d399,color:#f8fafc\n    style FSYNC fill:#1e293b,stroke:#a78bfa,color:#f8fafc\n    style CYCLES fill:#1e293b,stroke:#f87171,color:#f8fafc\n```"
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "auditReport: string <- You are the root coordinator that reviews a .NET 11 NativeAOT agent runtime. Run `var parts = await gather(ainvoke(prompt: \"<architecture task>\", topic: \"architecture\"), ainvoke(prompt: \"<performance task>\", topic: \"performance\"), ainvoke(prompt: \"<security task>\", topic: \"security\"));`. Replace each angle-bracket placeholder with a real task. Tell the performance child to run its own `gather` with two leaf `ainvoke` calls. Use one leaf for disk fsync and one leaf for memory growth. Tell every child to use a C# raw string: `return \"\"\"<text>\"\"\";`. Tell it not to use a normal or verbatim string for multi-line text. Tell every leaf and direct child to answer at once and start no sub-invokes. Synthesize the three results into four concise bullet points. Return those bullet points as one C# raw string."
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 6. Self-Critique and Iterative Refinement Loop\n\nAn agent can run a C# loop that alternates generator and critic calls. Each `ainvoke` uses a clean child context."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "var roughPitch = \"JAZ is an agent tool that runs C# code in a REPL loop and works in VS Code with lots of features.\";\nConsole.WriteLine(roughPitch);\nreturn roughPitch;"
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "polishedPitch: string <- Start with `var current = roughPitch;`. Refine the text over two rounds in a C# `for` loop. In each round, first run `var critique = await ainvoke(prompt: \"List two specific weaknesses in this product sentence. Return a C# string and start no sub-invokes.\", draft: current);`. Then run `current = await ainvoke(prompt: \"Rewrite the sentence in strict active voice under 20 words to address this feedback. Return a C# string and start no sub-invokes.\", draft: current, feedback: critique);`. Print each updated sentence inside the loop. Stop after the print output. In a separate final step, return only `current`."
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 7. Compare Different Models Side by Side and Judge in Parallel\n\nThe command **JAZ: Select Backend / Model** changes the model. It keeps the live `CSharpReplState` variables.\n\n1. Run the setup cell. It defines the shared benchmark prompt.\n2. Select Model A, such as `claude-sonnet-5.5` or `gpt-6.2-sol`. Run the Model A cell.\n3. Select Model B, such as `mai-code-2-flash` or `gemini-4-neon`. Run the Model B cell.\n4. Run the judge cell. It scores clarity and technical depth in parallel with `gather`."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "var benchmarkTask = \"Explain when to use an AST interpreter instead of Roslyn scripting in a NativeAOT .NET 11 CLI, in exactly 3 short bullet points.\";\nConsole.WriteLine(benchmarkTask);\nreturn benchmarkTask;"
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "answerModelA: string <- Answer `benchmarkTask` directly. Return exactly three short bullet points as a C# raw string with `return \"\"\"...\"\"\";`. Do not echo the task. Do not call `ainvoke`."
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "answerModelB: string <- Answer `benchmarkTask` directly. Return exactly three short bullet points as a C# raw string with `return \"\"\"...\"\"\";`. Do not echo the task. Do not call `ainvoke`."
+    },
+    {
+      "kind": "code",
+      "languageId": "jaz-prompt",
+      "value": "modelComparison: string <- Compare `answerModelA` and `answerModelB` against `benchmarkTask`. Run this exact first step: `var results = await gather(ainvoke(prompt: \"Score both answers from 1 to 10 for clarity. Use a C# raw string return and start no sub-invokes.\", a: answerModelA, b: answerModelB), ainvoke(prompt: \"Score both answers from 1 to 10 for technical accuracy. Use a C# raw string return and start no sub-invokes.\", a: answerModelA, b: answerModelB)); Console.WriteLine(results[0]); Console.WriteLine(results[1]);`. Stop after that step. In the next step, return a concise Markdown comparison table from `results[0]` and `results[1]` as a C# raw string."
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "### Tip: Concurrent Multi-Model Calls in Compiled C#\n\nRun this example in a compiled .NET 11 application. Do not run it in the C# notebook REPL.\nUse `ConfigOverride` and `Task.WhenAll` to run different backends at the same time.\n\n```csharp\nusing Jaz;\n\nasync Task<string> RunWith(ILlm llm, string prompt)\n{\n    using var scope = new ConfigOverride(llm: llm).Enter();\n    return await Jaz.Jaz.InvokeAsync(\n        new ReturnType<string>(),\n        new InvokeRequest(new Dictionary<string, object?> { [\"task\"] = prompt }));\n}\n\nstring[] answers = await Task.WhenAll(\n    RunWith(new GitHubCopilotLlm(\"claude-sonnet-5.5\"), benchmarkTask),\n    RunWith(new GitHubCopilotLlm(\"mai-code-2-flash\"), benchmarkTask),\n    RunWith(new AzureFoundryLlm(new Uri(foundryEndpoint), \"gpt-5-mini\"), benchmarkTask));\n```"
+    },
+    {
+      "kind": "markup",
+      "languageId": "markdown",
+      "value": "## 8. Fail-Closed Sandbox Verification\n\nBy default, `GlobAllowlist` denies file reads and writes in `CSharpRepl`.\nRun the next cell. It verifies that unauthorized file access causes `FileAccessDeniedException`."
+    },
+    {
+      "kind": "code",
+      "languageId": "csharp",
+      "value": "try\n{\n    var secret = File.ReadAllText(\"/etc/hosts\");\n    return \"UNEXPECTED: \" + secret.Length;\n}\ncatch (Exception ex)\n{\n    Console.WriteLine(\"Sandbox blocked access as expected:\");\n    Console.WriteLine(ex.Message);\n    return \"blocked\";\n}"
+    }
+  ]
+}
