@@ -1,0 +1,31 @@
+{
+  "sourceNotebook": "examples/jaz-tutorial.jaznb",
+  "sourceTrace": "examples/jaz-tutorial-trace.jsonl",
+  "traceSha256": "3b390607a30ac01572e71f2f0b2934d4f27239ef777841d949e984c14845f926",
+  "eventCount": 262,
+  "callCount": 24,
+  "maxDepth": 3,
+  "model": "claude-haiku-5.5",
+  "images": [
+    {
+      "file": "docs/images/hero-banner.png",
+      "bytes": 167482
+    },
+    {
+      "file": "docs/images/tutorial-notebook.png",
+      "bytes": 495202
+    },
+    {
+      "file": "docs/images/tutorial-call-tree.png",
+      "bytes": 256997
+    },
+    {
+      "file": "docs/images/tutorial-step-inspector.png",
+      "bytes": 347409
+    },
+    {
+      "file": "docs/images/tutorial-wire-trace.png",
+      "bytes": 248670
+    }
+  ]
+}

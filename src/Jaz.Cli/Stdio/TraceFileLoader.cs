@@ -50,6 +50,7 @@ internal static class TraceFileLoader
         IReadOnlyCollection<string>? secrets = null)
     {
         List<CliSessionRecord> records = [];
+        List<JazTraceEvent> directEvents = [];
         using StringReader reader = new(content);
         string? line;
         while ((line = reader.ReadLine()) is not null)
@@ -61,6 +62,13 @@ internal static class TraceFileLoader
 
             try
             {
+                JazTraceEvent? direct = TryParseDirectEvent(line, secrets);
+                if (direct is not null)
+                {
+                    directEvents.Add(direct);
+                    continue;
+                }
+
                 CliSessionRecord? record = JsonSerializer.Deserialize(
                     line,
                     CliJsonContext.Default.CliSessionRecord);
@@ -73,6 +81,11 @@ internal static class TraceFileLoader
             {
                 break;
             }
+        }
+
+        if (directEvents.Count > 0 && records.Count == 0)
+        {
+            return directEvents;
         }
 
         long seq = 0;
@@ -232,6 +245,42 @@ internal static class TraceFileLoader
         }
 
         return events;
+    }
+
+    private static JazTraceEvent? TryParseDirectEvent(
+        string line,
+        IReadOnlyCollection<string>? secrets)
+    {
+        JazTraceEvent? parsed = JsonSerializer.Deserialize(
+            line,
+            StdioJsonContext.Default.JazTraceEvent);
+        if (parsed is null ||
+            !string.Equals(parsed.Type, "event", StringComparison.Ordinal) ||
+            string.IsNullOrWhiteSpace(parsed.Span) ||
+            string.IsNullOrWhiteSpace(parsed.Stage))
+        {
+            return null;
+        }
+
+        IReadOnlyList<TraceMessage>? redactedMessages = parsed.Messages is null
+            ? null
+            : parsed.Messages
+                .Select(message => message with
+                {
+                    Content = SecretRedactor.BoundAndRedact(message.Content, MaxFieldLength, secrets) ?? string.Empty
+                })
+                .ToArray();
+
+        return parsed with
+        {
+            Messages = redactedMessages,
+            ResponseText = SecretRedactor.BoundAndRedact(parsed.ResponseText, MaxFieldLength, secrets),
+            Code = SecretRedactor.BoundAndRedact(parsed.Code, MaxFieldLength, secrets),
+            Stdout = SecretRedactor.BoundAndRedact(parsed.Stdout, MaxFieldLength, secrets),
+            Exception = SecretRedactor.BoundAndRedact(parsed.Exception, MaxFieldLength, secrets),
+            ReturnValue = SecretRedactor.BoundAndRedact(parsed.ReturnValue, MaxFieldLength, secrets),
+            Prompt = SecretRedactor.BoundAndRedact(parsed.Prompt, MaxFieldLength, secrets)
+        };
     }
 
     internal static IReadOnlyList<JazTraceEvent> ParseAtifJson(

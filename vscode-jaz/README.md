@@ -121,7 +121,7 @@ Select the Status Bar item or run **JAZ: Select Backend / Model**.
 
 - `vscode-lm` uses the VS Code language model API.
 - `copilot` uses the GitHub Copilot SDK through the JAZ CLI.
-- `foundry` uses an Azure AI Foundry or OpenAI-compatible endpoint.
+- `foundry` uses a Microsoft Foundry or Azure OpenAI endpoint with Microsoft Entra ID or an API key.
 - `mock` runs an offline test responder.
 
 ## Build and test

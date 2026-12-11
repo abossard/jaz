@@ -9,7 +9,7 @@ Each entry explains how this repository uses the term.
 | **Agent** | A JAZ loop that queries an LLM, runs code in a REPL, and reads output across turns. |
 | **AST** | Abstract Syntax Tree. A tree of parsed syntax nodes that `CSharpRepl` evaluates without compiling IL. |
 | **ATIF** | Agent Trajectory Interchange Format. A JSON schema (version 1.7) that stores agent steps, metrics, and sub-invocations. |
-| **Azure Foundry** | Microsoft's cloud platform that hosts model endpoints and inference deployments for `AzureFoundryLlm`. |
+| **Azure Foundry** | Legacy name for Microsoft Foundry. The CLI backend flag remains `--backend foundry`. |
 | **Backend** | An implementation of `ILlm` that sends messages to one model provider (`copilot`, `foundry`, `mock`, or `vscode-lm`). |
 | **Backoff** | A delay between retry attempts that grows after each failed request. |
 | **Bearer Token** | An HTTP `Authorization` header value that authenticates a caller with Microsoft Entra ID. |
@@ -42,6 +42,7 @@ Each entry explains how this repository uses the term.
 | **LogOutputChannel** | A structured VS Code output channel (`JAZ Insights`) that supports log levels from trace to error. |
 | **Markdown** | A plain-text format that uses simple markers for headings, lists, tables, and code blocks. |
 | **Mermaid** | A text notation that renders flowcharts and diagrams inside Markdown blocks. |
+| **Microsoft Foundry** | Microsoft's cloud platform that hosts model endpoints and inference deployments for `AzureFoundryLlm`. |
 | **NativeAOT** | Ahead-of-Time compilation in .NET 11 that produces a standalone native binary without a JIT compiler. |
 | **NDJSON** | Newline-Delimited JSON. One UTF-8 JSON object per line, used on `jaz --serve-stdio`. |
 | **Notebook** | A `.jaznb` document in VS Code that mixes Markdown, `csharp`, and `jaz-prompt` cells. |

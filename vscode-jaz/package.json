@@ -1,7 +1,7 @@
 {
   "name": "jaz-vscode",
   "displayName": "JAZ: .NET 11 Agent & C# REPL",
-  "description": "Native VS Code extension for the .NET 11 NativeAOT JAZ agent loop, interactive C# REPL notebooks, live recursive Call Graph visualizer, and @jaz Copilot Chat participant.",
+  "description": "Native VS Code extension for the .NET 11 JAZ agent runtime, interactive C# REPL notebooks, Microsoft Foundry and GitHub Copilot backends, Call Graph, Step Inspector, and Wire Trace.",
   "version": "0.1.0",
   "publisher": "jaz",
   "license": "Apache-2.0",
@@ -358,7 +358,7 @@
         "jaz.foundryEndpoint": {
           "type": "string",
           "default": "",
-          "description": "Azure AI Foundry HTTPS endpoint when using the foundry backend."
+          "description": "Microsoft Foundry or Azure OpenAI HTTPS endpoint when using the foundry backend."
         },
         "jaz.maxIterations": {
           "type": "integer",
@@ -390,7 +390,8 @@
     "package": "npm run prepare:host && vsce package --no-dependencies",
     "test:unit": "node esbuild.mjs --tests && mocha dist/test/unit/**/*.test.js",
     "test:integration": "node esbuild.mjs --tests && vscode-test",
-    "test:visual": "node esbuild.mjs && node src/test/visual/callGraph.playwright.mjs"
+    "test:visual": "node esbuild.mjs && node src/test/visual/callGraph.playwright.mjs",
+    "generate:visuals": "node esbuild.mjs && node scripts/generate-readme-visuals.mjs"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

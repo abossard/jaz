@@ -611,6 +611,7 @@ public sealed class StdioHostTests
 
     [Theory]
     [InlineData("jsonl")]
+    [InlineData("event-jsonl")]
     [InlineData("atif")]
     public async Task StdioHost_load_trace_parses_jsonl_and_atif_into_unified_events(string kind)
     {
@@ -668,6 +669,77 @@ public sealed class StdioHostTests
                 DurationSeconds = 0.25
             });
         }
+        else if (kind == "event-jsonl")
+        {
+            path = dir.File("exported-events.jsonl");
+            JazTraceEvent[] exported =
+            [
+                new JazTraceEvent
+                {
+                    Seq = 1,
+                    RequestId = "req-export",
+                    InvokeId = "root-1",
+                    Depth = 1,
+                    Span = "invoke",
+                    Stage = "enter",
+                    Model = "gpt-5-mini",
+                    Prompt = "Sum numbers"
+                },
+                new JazTraceEvent
+                {
+                    Seq = 2,
+                    RequestId = "req-export",
+                    InvokeId = "root-1",
+                    Depth = 1,
+                    Iteration = 0,
+                    Span = "llm_query",
+                    Stage = "exit",
+                    Model = "gpt-5-mini",
+                    PromptTokens = 10,
+                    CompletionTokens = 5,
+                    ResponseText = "return await ainvoke(value: 7);",
+                    Outcome = "completed"
+                },
+                new JazTraceEvent
+                {
+                    Seq = 3,
+                    RequestId = "req-export",
+                    InvokeId = "child-1",
+                    ParentInvokeId = "root-1",
+                    Depth = 2,
+                    Span = "invoke",
+                    Stage = "enter",
+                    Model = "gpt-5-mini",
+                    Prompt = "Subtask"
+                },
+                new JazTraceEvent
+                {
+                    Seq = 4,
+                    RequestId = "req-export",
+                    InvokeId = "child-1",
+                    ParentInvokeId = "root-1",
+                    Depth = 2,
+                    Span = "invoke",
+                    Stage = "exit",
+                    Outcome = "completed",
+                    ReturnValue = "7"
+                },
+                new JazTraceEvent
+                {
+                    Seq = 5,
+                    RequestId = "req-export",
+                    InvokeId = "root-1",
+                    Depth = 1,
+                    Span = "invoke",
+                    Stage = "exit",
+                    Outcome = "completed",
+                    ReturnValue = "13"
+                }
+            ];
+            await File.WriteAllLinesAsync(
+                path,
+                exported.Select(static e => JsonSerializer.Serialize(e, StdioJsonContext.Default.JazTraceEvent)));
+        }
         else
         {
             path = dir.File("trajectory.json");
@@ -689,7 +761,7 @@ public sealed class StdioHostTests
             new LoadTraceParams(path),
             StdioJsonContext.Default.LoadTraceParams);
 
-        string expectedFormat = kind == "jsonl" ? "jsonl" : "atif-v1.7";
+        string expectedFormat = kind is "jsonl" or "event-jsonl" ? "jsonl" : "atif-v1.7";
         Assert.Equal(expectedFormat, loaded.GetProperty("format").GetString());
 
         JazTraceEvent[] events = loaded.GetProperty("events")
